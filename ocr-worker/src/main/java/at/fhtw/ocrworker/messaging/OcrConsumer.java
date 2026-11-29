@@ -32,6 +32,7 @@ public class OcrConsumer {
     private Consumer consumer;
     private final OcrResultStorageService resultStorageService;
     private final IndexJobProducer indexJobProducer;
+    private final SummaryJobProducer summaryJobProducer;
 
     public OcrConsumer(
             Connection connection,
@@ -40,7 +41,8 @@ public class OcrConsumer {
             @Qualifier("failedJobPublisher") Publisher failedJobPublisher,
             OcrService ocrService,
             OcrResultStorageService resultStorageService,
-            IndexJobProducer indexJobProducer) {
+            IndexJobProducer indexJobProducer,
+            SummaryJobProducer summaryJobProducer) {
 
         this.connection = connection;
         this.objectMapper = objectMapper;
@@ -49,6 +51,7 @@ public class OcrConsumer {
         this.ocrService = ocrService;
         this.resultStorageService = resultStorageService;
         this.indexJobProducer = indexJobProducer;
+        this.summaryJobProducer = summaryJobProducer;
     }
 
     @PostConstruct
@@ -131,13 +134,22 @@ public class OcrConsumer {
                     text.length()
             );
 
-            return indexJobProducer.send(
-                    new IndexDocumentMessage(
-                            job.documentId(),
-                            job.fileName(),
-                            resultKey
-                    )
+            IndexDocumentMessage indexMessage = new IndexDocumentMessage(
+                    job.documentId(),
+                    job.fileName(),
+                    resultKey
             );
+
+            summaryJobProducer.send(indexMessage).whenComplete((unused, failure) -> {
+                if (failure == null) {
+                    log.info("Summary job queued: documentId={}", job.documentId());
+                } else {
+                    log.error("Could not queue summary job: documentId={}",
+                            job.documentId(), failure);
+                }
+            });
+
+            return indexJobProducer.send(indexMessage);
 
         } finally {
             try {

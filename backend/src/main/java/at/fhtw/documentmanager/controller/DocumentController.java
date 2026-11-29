@@ -2,6 +2,7 @@ package at.fhtw.documentmanager.controller;
 
 import at.fhtw.documentmanager.dto.DocumentRequestDto;
 import at.fhtw.documentmanager.dto.DocumentResponseDto;
+import at.fhtw.documentmanager.dto.SummaryRequestDto;
 import at.fhtw.documentmanager.mapper.DocumentMapper;
 import at.fhtw.documentmanager.search.SearchService;
 import at.fhtw.documentmanager.service.DocumentService;
@@ -69,5 +70,12 @@ public class DocumentController {
         return searchService.search(query).stream()
                 .map(documentMapper::toDto)
                 .toList();
+    }
+
+    @PutMapping("/{id}/summary")
+    public ResponseEntity<Void> updateSummary(@PathVariable Long id,
+                                              @RequestBody SummaryRequestDto request) {
+        documentService.saveSummary(id, request.summary());
+        return ResponseEntity.noContent().build();
     }
 }

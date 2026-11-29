@@ -191,4 +191,11 @@ public class DocumentService {
 
         return document;
     }
+
+    public void saveSummary(Long id, String summary) {
+        Document document = findById(id);
+        document.setSummary(summary);
+        documentRepository.save(document);
+        log.info("Summary stored: id={}, characters={}", id, summary.length());
+    }
 }
