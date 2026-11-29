@@ -73,6 +73,9 @@ class OcrConsumerTest {
     @Mock
     private IndexJobProducer indexJobProducer;
 
+    @Mock
+    private SummaryJobProducer summaryJobProducer;
+
     @TempDir
     Path temporaryDirectory;
 
@@ -107,7 +110,8 @@ class OcrConsumerTest {
                 failedJobPublisher,
                 ocrService,
                 resultStorageService,
-                indexJobProducer
+                indexJobProducer,
+                summaryJobProducer
         );
 
         consumer.start();

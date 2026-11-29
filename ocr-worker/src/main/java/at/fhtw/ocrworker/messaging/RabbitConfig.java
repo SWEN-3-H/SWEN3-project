@@ -17,6 +17,8 @@ public class RabbitConfig {
     public static final String OCR_QUEUE = "document.ocr";
     public static final String OCR_FAILED_QUEUE = "document.ocr.failed";
     public static final String INDEX_QUEUE = "document.index";
+    public static final String SUMMARY_QUEUE = "document.summary";
+    public static final String SUMMARY_FAILED_QUEUE = "document.summary.failed";
 
     @Bean(destroyMethod = "close")
     public Environment amqpEnvironment(
@@ -57,6 +59,20 @@ public class RabbitConfig {
                     .declare();
             log.info("RabbitMQ queue ready: queue={}", INDEX_QUEUE);
 
+            connection.management()
+                    .queue(SUMMARY_QUEUE)
+                    .quorum()
+                    .queue()
+                    .declare();
+            log.info("RabbitMQ queue ready: queue={}", SUMMARY_QUEUE);
+
+            connection.management()
+                    .queue(SUMMARY_FAILED_QUEUE)
+                    .quorum()
+                    .queue()
+                    .declare();
+            log.info("RabbitMQ queue ready: queue={}", SUMMARY_FAILED_QUEUE);
+
             return connection;
         } catch (RuntimeException e) {
             connection.close();
@@ -77,4 +93,19 @@ public class RabbitConfig {
                 .queue(INDEX_QUEUE)
                 .build();
     }
+
+    @Bean(destroyMethod = "close")
+    public Publisher summaryJobPublisher(Connection connection) {
+        return connection.publisherBuilder()
+                .queue(SUMMARY_QUEUE)
+                .build();
+    }
+
+    @Bean(destroyMethod = "close")
+    public Publisher failedSummaryJobPublisher(Connection connection) {
+        return connection.publisherBuilder()
+                .queue(SUMMARY_FAILED_QUEUE)
+                .build();
+    }
+
 }

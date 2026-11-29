@@ -106,6 +106,25 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
 
+  genai-worker:
+    build:
+      context: ./genai-worker
+    container_name: dm-genai-worker
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      rest-server:
+        condition: service_started
+    env_file:
+      - .env
+    environment:
+      APP_RABBITMQ_URI: amqp://guest:guest@rabbitmq:5672/%2f
+      APP_MINIO_ENDPOINT: http://minio:9000
+      APP_BACKEND_URL: http://rest-server:8080
+
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:-9.2.0}
     container_name: dm-elasticsearch
