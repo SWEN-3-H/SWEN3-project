@@ -317,6 +317,9 @@ class OcrConsumerTest {
         when(ocrService.extractText(pdf)).thenReturn(TEXT);
         when(resultStorageService.store(7L, TEXT)).thenReturn(RESULT_KEY);
 
+        when(summaryJobProducer.send(expectedIndexJob()))
+                .thenReturn(CompletableFuture.completedFuture(null));
+
         CompletableFuture<Void> confirmation = new CompletableFuture<>();
 
         when(indexJobProducer.send(expectedIndexJob()))
