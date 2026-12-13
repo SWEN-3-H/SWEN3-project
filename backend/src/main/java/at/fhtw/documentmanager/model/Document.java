@@ -29,9 +29,6 @@ public class Document {
     private Instant createdAt;
 
     @Column(columnDefinition = "TEXT")
-    private String ocrText;
-
-    @Column(columnDefinition = "TEXT")
     private String summary;
 
     @ManyToMany

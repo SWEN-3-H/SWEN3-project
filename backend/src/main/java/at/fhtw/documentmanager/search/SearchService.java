@@ -37,4 +37,25 @@ public class SearchService {
 
         return documentRepository.findAllById(ids);
     }
+
+    public void removeFromIndex(Long documentId) {
+        try {
+            indexRepository.deleteById(String.valueOf(documentId));
+            log.info("Document removed from search index: id={}", documentId);
+        } catch (Exception e) {
+            log.error("Could not remove document {} from search index", documentId, e);
+        }
+    }
+
+    public void updateFilenameInIndex(Long documentId, String filename) {
+        try {
+            indexRepository.findById(String.valueOf(documentId)).ifPresent(entry -> {
+                entry.setFilename(filename);
+                indexRepository.save(entry);
+                log.info("Search index updated: id={}, filename='{}'", documentId, filename);
+            });
+        } catch (Exception e) {
+            log.error("Could not update filename of document {} in search index", documentId, e);
+        }
+    }
 }

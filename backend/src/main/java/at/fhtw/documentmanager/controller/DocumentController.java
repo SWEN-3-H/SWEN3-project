@@ -74,7 +74,7 @@ public class DocumentController {
 
     @PutMapping("/{id}/summary")
     public ResponseEntity<Void> updateSummary(@PathVariable Long id,
-                                              @RequestBody SummaryRequestDto request) {
+                                              @Valid @RequestBody SummaryRequestDto request) {
         documentService.saveSummary(id, request.summary());
         return ResponseEntity.noContent().build();
     }

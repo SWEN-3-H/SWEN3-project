@@ -119,10 +119,10 @@ public class GeminiService {
             var part = mapper.createObjectNode().put("text", prompt);
             root.putArray("contents").addObject().putArray("parts").add(part);
             var cfg = root.putObject("generationConfig");
-            cfg.put("temperature", 0.7);
+            cfg.put("temperature", 0.2);
             cfg.put("topK", 40);
             cfg.put("topP", 0.8);
-            cfg.put("maxOutputTokens", 300);
+            cfg.put("maxOutputTokens", 2048);
             return mapper.writeValueAsString(root);
         } catch (Exception e) {
             throw new GenAiException("Could not build Gemini request", false, e);

@@ -1,8 +1,6 @@
 package at.fhtw.documentmanager;
 
 import at.fhtw.documentmanager.messaging.OcrMessageProducer;
-import at.fhtw.documentmanager.messaging.Recv;
-import at.fhtw.documentmanager.messaging.Send;
 import at.fhtw.documentmanager.search.DocumentIndexRepository;
 import com.rabbitmq.client.amqp.Connection;
 import com.rabbitmq.client.amqp.Environment;
@@ -27,8 +25,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         types = {
                 Environment.class,
                 Connection.class,
-                Send.class,
-                Recv.class,
                 OcrMessageProducer.class,
                 MinioClient.class,
                 DocumentIndexRepository.class

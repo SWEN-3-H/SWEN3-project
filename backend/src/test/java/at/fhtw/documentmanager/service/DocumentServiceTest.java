@@ -5,6 +5,7 @@ import at.fhtw.documentmanager.messaging.OcrMessageProducer;
 import at.fhtw.documentmanager.model.Document;
 import at.fhtw.documentmanager.repository.DocumentRepository;
 import at.fhtw.documentmanager.repository.LabelRepository;
+import at.fhtw.documentmanager.search.SearchService;
 import at.fhtw.documentmanager.storage.DocumentStorageService;
 import at.fhtw.documentmanager.storage.StorageException;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,6 +40,9 @@ class DocumentServiceTest {
     @Mock
     private DocumentStorageService documentStorageService;
 
+    @Mock
+    private SearchService searchService;
+
     private DocumentService documentService;
 
     @BeforeEach
@@ -47,7 +51,8 @@ class DocumentServiceTest {
                 documentRepository,
                 labelRepository,
                 ocrMessageProducer,
-                documentStorageService
+                documentStorageService,
+                searchService
         );
     }
 

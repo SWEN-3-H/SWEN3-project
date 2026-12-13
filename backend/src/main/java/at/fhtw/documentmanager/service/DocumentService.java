@@ -6,6 +6,7 @@ import at.fhtw.documentmanager.model.Document;
 import at.fhtw.documentmanager.model.Label;
 import at.fhtw.documentmanager.repository.DocumentRepository;
 import at.fhtw.documentmanager.repository.LabelRepository;
+import at.fhtw.documentmanager.search.SearchService;
 import at.fhtw.documentmanager.storage.DocumentStorageService;
 import at.fhtw.documentmanager.storage.StorageException;
 import jakarta.transaction.Transactional;
@@ -26,6 +27,7 @@ public class DocumentService {
     private final LabelRepository labelRepository;
     private final OcrMessageProducer ocrMessageProducer;
     private final DocumentStorageService documentStorageService;
+    private final SearchService searchService;
 
     public Document upload(MultipartFile file) {
         validateUpload(file);
@@ -95,10 +97,13 @@ public class DocumentService {
 
     public Document updateFilename(Long id, String newFilename) {
         Document document = findById(id);
-        String oldFilename =  document.getFilename();
+        String oldFilename = document.getFilename();
         document.setFilename(newFilename);
         Document saved = documentRepository.save(document);
-        log.info("Document renamed: id={}, old Name: '{}', new: '{}'", id, oldFilename, newFilename );
+
+        searchService.updateFilenameInIndex(id, newFilename);
+
+        log.info("Document renamed: id={}, old='{}', new='{}'", id, oldFilename, newFilename);
         return saved;
     }
 
@@ -112,6 +117,7 @@ public class DocumentService {
         }
 
         documentRepository.delete(document);
+        searchService.removeFromIndex(id);
 
         log.info("Document deleted: id={}, objectKey={}", id, objectKey);
     }
