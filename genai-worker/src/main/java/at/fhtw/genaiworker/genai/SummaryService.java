@@ -24,7 +24,7 @@ public class SummaryService {
 
     public void process(IndexDocumentMessage msg) {
         log.info("Summary job started documentId={} file={}", msg.documentId(), msg.fileName());
-        String text = storage.load(msg.textObjectKey());   // bitte an deine Signatur anpassen
+        String text = storage.load(msg.textObjectKey());
         String summary = gemini.summarize(text);
         backend.saveSummary(msg.documentId(), summary);
         log.info("Summary job finished documentId={} ({} chars)", msg.documentId(), summary.length());
